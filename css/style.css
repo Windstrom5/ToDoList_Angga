@@ -1,0 +1,750 @@
+/* ============================================================
+   Life Dashboard — style.css
+   "Audiophile Anime × Mount Fuji" Edition
+   Panoramic Fuji scene, deep glassmorphism, Tanchjim-inspired
+   ============================================================ */
+
+/* ── CSS Custom Properties — Light Mode ── */
+:root {
+  --font-display: 'Cormorant Garamond', 'Noto Serif JP', serif;
+  --font-body:    'Inter', sans-serif;
+
+  /* Background — dawn lavender → blush → soft peach */
+  --color-bg-start: hsl(258, 50%, 84%);
+  --color-bg-mid:   hsl(340, 55%, 86%);
+  --color-bg-end:   hsl(28,  45%, 94%);
+
+  /* Cards — frosted glass, light */
+  --color-card-bg:      hsla(0, 0%, 100%, 0.52);
+  --color-card-border:  hsla(0, 0%, 100%, 0.60);
+  --color-card-border2: hsla(320, 40%, 80%, 0.30);
+  --color-card-shadow:  hsla(280, 30%, 28%, 0.12);
+  --color-card-glow:    hsla(336, 70%, 70%, 0.18);
+
+  /* Text */
+  --color-text-primary:   hsl(268, 22%, 16%);
+  --color-text-secondary: hsl(268, 12%, 40%);
+  --color-text-muted:     hsl(268, 8%,  60%);
+
+  /* Accents — pink, gold, violet */
+  --color-accent-gold:   hsl(44,  58%, 56%);
+  --color-accent-pink:   hsl(336, 68%, 62%);
+  --color-accent-purple: hsl(268, 58%, 64%);
+  --color-accent-glow:   hsla(336, 80%, 68%, 0.32);
+  --color-accent-soft:   hsl(340, 55%, 90%);
+
+  /* Glass */
+  --card-blur:      16px;
+  --card-radius:    22px;
+  --card-radius-sm: 12px;
+
+  /* Motion */
+  --transition-fast: 140ms ease;
+  --transition-base: 280ms ease;
+  --transition-slow: 420ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+
+  /* Type sizes */
+  --font-size-label: 9.5px;
+  --font-size-timer: 3.8rem;
+}
+
+/* ── Dark Mode ── */
+[data-theme="dark"] {
+  --color-bg-start: hsl(248, 40%, 7%);
+  --color-bg-mid:   hsl(255, 36%, 10%);
+  --color-bg-end:   hsl(232, 34%, 7%);
+
+  --color-card-bg:      hsla(252, 30%, 16%, 0.58);
+  --color-card-border:  hsla(268, 40%, 52%, 0.20);
+  --color-card-border2: hsla(268, 50%, 60%, 0.14);
+  --color-card-shadow:  hsla(0, 0%, 0%, 0.45);
+  --color-card-glow:    hsla(332, 90%, 62%, 0.22);
+
+  --color-text-primary:   hsl(300, 18%, 93%);
+  --color-text-secondary: hsl(292, 12%, 70%);
+  --color-text-muted:     hsl(282, 8%,  50%);
+
+  --color-accent-gold:   hsl(44,  62%, 60%);
+  --color-accent-pink:   hsl(332, 82%, 63%);
+  --color-accent-purple: hsl(268, 72%, 70%);
+  --color-accent-glow:   hsla(332, 88%, 62%, 0.38);
+  --color-accent-soft:   hsl(268, 30%, 22%);
+
+  --card-blur: 20px;
+}
+
+/* ── Reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Body ── */
+body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  /* Layered background: scene colour wash + subtle noise grain */
+  background:
+    linear-gradient(160deg,
+      var(--color-bg-start)   0%,
+      var(--color-bg-mid)    45%,
+      var(--color-bg-end)   100%);
+  background-attachment: fixed;
+  transition: background var(--transition-slow), color var(--transition-slow);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── Fuji Scene (full-viewport panoramic SVG) ── */
+.fuji-scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;          /* fills the viewport */
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.92;
+  transition: opacity var(--transition-slow), filter var(--transition-slow);
+  /* Anchor the horizon near the vertical centre */
+  display: block;
+}
+
+[data-theme="dark"] .fuji-scene {
+  opacity: 0.50;
+  filter: saturate(0.62) brightness(0.58) hue-rotate(22deg);
+}
+
+/* ── Corner Ornament ── */
+.corner-ornament {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2;
+  color: var(--color-accent-gold);
+  opacity: 0.55;
+  transition: color var(--transition-slow);
+}
+.corner-ornament--tl { top: 0; left: 0; width: 80px; height: 80px; }
+.corner-ornament svg { width: 100%; height: 100%; }
+
+/* ── Dashboard Grid ── */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-lg);
+  padding: 5.5rem var(--space-xl) var(--space-xl);
+  max-width: 1180px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Glassmorphism Card ── */
+.card {
+  background: var(--color-card-bg);
+  backdrop-filter: blur(var(--card-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--card-blur)) saturate(1.4);
+  border: 1px solid var(--color-card-border);
+  /* Double border trick for depth */
+  outline: 1px solid var(--color-card-border2);
+  outline-offset: -1px;
+  box-shadow:
+    0 2px 0 hsla(0,0%,100%,0.55) inset,     /* top highlight */
+    0 8px 32px var(--color-card-shadow),
+    0 0 0 0 var(--color-card-glow);
+  border-radius: var(--card-radius);
+  padding: var(--space-lg);
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    background var(--transition-slow);
+  will-change: transform;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Top shimmer stripe */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1.5px;
+  background: linear-gradient(90deg,
+    transparent,
+    hsla(0,0%,100%,0.80) 40%,
+    var(--color-accent-pink) 60%,
+    transparent);
+  border-radius: 4px;
+  opacity: 0.75;
+}
+
+/* Subtle inner bottom glow */
+.card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg,
+    transparent,
+    var(--color-accent-purple) 50%,
+    transparent);
+  opacity: 0.25;
+}
+
+.card:hover {
+  transform: translateY(-5px) scale(1.005);
+  box-shadow:
+    0 2px 0 hsla(0,0%,100%,0.55) inset,
+    0 16px 48px var(--color-card-shadow),
+    0 0 30px var(--color-card-glow);
+}
+
+/* ── Widget Label (Japanese style) ── */
+.widget-label {
+  display: block;
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  font-family: var(--font-body);
+  color: var(--color-accent-pink);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+  opacity: 0.88;
+}
+
+/* ── Widget Heading ── */
+.widget-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-md);
+  position: relative;
+  padding-bottom: var(--space-xs);
+  display: inline-block;
+  letter-spacing: 0.01em;
+}
+
+.widget-heading::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 35%;
+  height: 1.5px;
+  background: linear-gradient(90deg,
+    var(--color-accent-pink),
+    var(--color-accent-gold),
+    transparent);
+  border-radius: 2px;
+  transition: width var(--transition-base);
+}
+
+.card:hover .widget-heading::after { width: 65%; }
+
+/* ── Greeting ── */
+.greeting-text {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.2;
+  margin-bottom: 2px;
+  background: linear-gradient(118deg,
+    var(--color-text-primary) 50%,
+    var(--color-accent-pink)  90%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Clock ── */
+.clock-time {
+  font-family: var(--font-display);
+  font-size: var(--font-size-timer);
+  font-weight: 300;
+  color: var(--color-text-primary);
+  line-height: 1;
+  letter-spacing: 0.03em;
+}
+
+.clock-date {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  margin-top: 3px;
+  margin-bottom: var(--space-md);
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
+/* ── Inputs ── */
+input, textarea, select {
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: var(--color-text-primary);
+  background: hsla(0, 0%, 100%, 0.44);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--card-radius-sm);
+  padding: 0.42rem var(--space-sm);
+  transition: all var(--transition-base);
+  outline: none;
+  width: 100%;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] textarea {
+  background: hsla(255, 28%, 20%, 0.52);
+  border-color: hsla(268, 40%, 52%, 0.24);
+  color: var(--color-text-primary);
+}
+
+input:focus, textarea:focus {
+  border-color: var(--color-accent-pink);
+  box-shadow: 0 0 0 3px hsla(336, 68%, 62%, 0.16);
+  background: hsla(0, 0%, 100%, 0.72);
+}
+
+[data-theme="dark"] input:focus {
+  background: hsla(255, 28%, 26%, 0.62);
+  box-shadow: 0 0 0 3px hsla(332, 82%, 63%, 0.20);
+}
+
+input::placeholder { color: var(--color-text-muted); opacity: 1; }
+
+/* ── Buttons ── */
+button {
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--color-accent-pink);
+  border-radius: var(--card-radius-sm);
+  padding: 0.42rem var(--space-md);
+  background: transparent;
+  color: var(--color-accent-pink);
+  transition: all var(--transition-base);
+  white-space: nowrap;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+button:hover {
+  background: linear-gradient(135deg,
+    var(--color-accent-pink),
+    var(--color-accent-purple));
+  color: #fff;
+  border-color: transparent;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px var(--color-accent-glow);
+}
+
+button:active { transform: translateY(0); box-shadow: none; }
+
+button:focus-visible {
+  outline: 2px solid var(--color-accent-pink);
+  outline-offset: 2px;
+}
+
+/* ── Theme Toggle ── */
+.theme-toggle {
+  position: fixed;
+  top: var(--space-md);
+  right: var(--space-md);
+  z-index: 1000;
+  min-width: 44px; min-height: 44px;
+  width: 44px; height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--color-card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-card-border);
+  font-size: 1.15rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition-base);
+  box-shadow: 0 2px 14px var(--color-card-shadow);
+  color: var(--color-text-primary);
+}
+
+.theme-toggle:hover {
+  transform: scale(1.12) rotate(22deg);
+  box-shadow: 0 4px 22px var(--color-accent-glow);
+  border-color: var(--color-accent-pink);
+}
+
+.theme-toggle:active { transform: scale(0.94) rotate(0deg); }
+
+/* ── Floating Petal Particles ── */
+.petals {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.petal {
+  position: absolute;
+  top: -40px;
+  font-size: 1rem;
+  color: var(--color-accent-pink);
+  opacity: 0;
+  animation: floatDown linear infinite;
+  user-select: none;
+}
+
+.petal-1  { left: 5%;   animation-duration: 10s;  animation-delay: 0s;    font-size: 0.88rem; }
+.petal-2  { left: 14%;  animation-duration: 13s;  animation-delay: 2.5s;  font-size: 0.72rem; }
+.petal-3  { left: 26%;  animation-duration: 11s;  animation-delay: 5.5s;  font-size: 1.0rem;  }
+.petal-4  { left: 38%;  animation-duration: 15s;  animation-delay: 1.2s;  font-size: 0.68rem; }
+.petal-5  { left: 52%;  animation-duration: 12s;  animation-delay: 7.5s;  font-size: 0.82rem; }
+.petal-6  { left: 63%;  animation-duration: 9s;   animation-delay: 3.8s;  font-size: 0.74rem; }
+.petal-7  { left: 74%;  animation-duration: 14s;  animation-delay: 6.2s;  font-size: 0.92rem; }
+.petal-8  { left: 84%;  animation-duration: 11s;  animation-delay: 4.0s;  font-size: 0.78rem; }
+.petal-9  { left: 91%;  animation-duration: 13s;  animation-delay: 8.5s;  font-size: 0.85rem; }
+.petal-10 { left: 20%;  animation-duration: 16s;  animation-delay: 9.0s;  font-size: 0.70rem; }
+
+@keyframes floatDown {
+  0%   { transform: translateY(0)     rotate(0deg)   translateX(0px);  opacity: 0;   }
+  8%   { opacity: 0.55; }
+  50%  { transform: translateY(52vh)  rotate(195deg) translateX(22px);              }
+  92%  { opacity: 0.50; }
+  100% { transform: translateY(112vh) rotate(380deg) translateX(-12px); opacity: 0;  }
+}
+
+[data-theme="dark"] .petal { color: var(--color-accent-purple); }
+
+/* ── Timer ── */
+.timer-display {
+  font-size: var(--font-size-timer);
+  font-family: var(--font-display);
+  font-weight: 300;
+  text-align: center;
+  color: var(--color-text-primary);
+  padding: var(--space-md) 0;
+  letter-spacing: 0.07em;
+  line-height: 1;
+  user-select: none;
+  transition: color var(--transition-base), text-shadow var(--transition-base);
+}
+
+.timer-display.is-running {
+  animation: timerPulse 1s ease-in-out infinite;
+}
+
+.timer-display.is-done {
+  color: var(--color-accent-pink);
+  text-shadow: 0 0 20px var(--color-accent-glow);
+}
+
+@keyframes timerPulse {
+  0%,  100% { opacity: 1;    transform: scale(1);      text-shadow: none; }
+  50%        { opacity: 0.78; transform: scale(1.035);  text-shadow: 0 0 22px var(--color-accent-glow); }
+}
+
+.timer-controls {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: center;
+  margin-top: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.timer-controls button {
+  min-width: 80px;
+  border-radius: var(--card-radius-sm);
+  font-weight: 500;
+  font-size: 0.80rem;
+  letter-spacing: 0.05em;
+}
+
+/* ── Name Form ── */
+.name-form {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  align-items: center;
+}
+.name-form input { flex: 1; }
+
+/* ── To-Do List ── */
+.todo-input-row {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  align-items: center;
+}
+.todo-input-row input { flex: 1; }
+
+.todo-list {
+  list-style: none;
+  padding: 0; margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-height: 360px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--card-radius-sm);
+  background: hsla(0, 0%, 100%, 0.30);
+  border: 1px solid hsla(336, 45%, 72%, 0.16);
+  transition:
+    background var(--transition-base),
+    border-color var(--transition-base),
+    box-shadow var(--transition-fast);
+}
+
+[data-theme="dark"] .todo-item {
+  background: hsla(252, 28%, 24%, 0.32);
+  border-color: hsla(268, 40%, 52%, 0.14);
+}
+
+.todo-item:hover {
+  background: hsla(336, 50%, 98%, 0.52);
+  border-color: hsla(336, 68%, 62%, 0.30);
+  box-shadow: 0 2px 10px hsla(336, 68%, 62%, 0.10);
+}
+
+[data-theme="dark"] .todo-item:hover {
+  background: hsla(252, 28%, 30%, 0.42);
+  border-color: hsla(268, 60%, 62%, 0.22);
+}
+
+.todo-text {
+  flex: 1;
+  font-size: 0.92rem;
+  color: var(--color-text-primary);
+  word-break: break-word;
+  transition: opacity var(--transition-base);
+}
+
+.todo-text.completed {
+  text-decoration: line-through;
+  opacity: 0.40;
+}
+
+.todo-item input[type="text"] {
+  flex: 1; width: auto;
+  padding: 2px var(--space-xs);
+  font-size: 0.92rem;
+}
+
+/* Small action buttons */
+.btn-toggle, .btn-edit, .btn-delete {
+  min-width: 28px; min-height: 28px;
+  width: 28px; height: 28px;
+  padding: 0; border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  font-size: 0.78rem;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+  color: var(--color-text-muted);
+}
+
+.btn-toggle:hover {
+  background: hsla(44, 58%, 56%, 0.14);
+  border-color: var(--color-accent-gold);
+  color: var(--color-accent-gold);
+  transform: none; box-shadow: none;
+}
+
+.btn-edit:hover {
+  background: hsla(268, 58%, 64%, 0.14);
+  border-color: var(--color-accent-purple);
+  color: var(--color-accent-purple);
+  transform: none; box-shadow: none;
+}
+
+.btn-delete:hover {
+  background: hsla(336, 68%, 62%, 0.14);
+  border-color: var(--color-accent-pink);
+  color: var(--color-accent-pink);
+  transform: none; box-shadow: none;
+}
+
+.todo-item.is-completed .btn-toggle {
+  background: hsla(44, 58%, 56%, 0.18);
+  border-color: var(--color-accent-gold);
+  color: var(--color-accent-gold);
+}
+
+/* ── Quick Links ── */
+.links-input-group {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.links-input-group input { flex: 1; min-width: 100px; }
+
+.links-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-accent-pink);
+  border-radius: 999px;
+  padding: var(--space-xs) var(--space-md);
+  transition: all var(--transition-base);
+  max-width: 100%;
+}
+
+.link-pill:hover {
+  background: hsla(336, 68%, 62%, 0.10);
+  box-shadow: 0 2px 10px var(--color-accent-glow);
+  transform: translateY(-2px);
+  border-color: var(--color-accent-purple);
+}
+
+.link-pill a {
+  text-decoration: none;
+  color: var(--color-text-primary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+  transition: color var(--transition-fast);
+}
+
+.link-pill a:hover { color: var(--color-accent-pink); }
+
+.link-pill button[data-action="remove"] {
+  min-width: 18px; min-height: 18px;
+  width: 18px; height: 18px;
+  padding: 0; border-radius: 50%;
+  background: transparent; border: none;
+  font-size: 0.66rem;
+  color: var(--color-text-muted);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; line-height: 1;
+  transition: all var(--transition-fast);
+}
+
+.link-pill button[data-action="remove"]:hover {
+  background: var(--color-accent-pink);
+  color: #fff;
+  transform: none; box-shadow: none;
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: var(--space-xl);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-card-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--color-accent-pink);
+  border-radius: var(--card-radius-sm);
+  padding: var(--space-sm) var(--space-lg);
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100vw - 2 * var(--space-xl));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 28px var(--color-card-shadow);
+}
+
+[data-theme="dark"] .toast { border-color: var(--color-accent-purple); }
+
+@keyframes toastFadeIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@keyframes toastFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+.toast.show { animation: toastFadeIn 0.3s ease forwards; pointer-events: auto; }
+.toast.hide { animation: toastFadeOut 0.3s ease forwards; }
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .fuji-scene { object-position: 60% center; }
+}
+
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    padding: 4.8rem var(--space-lg) var(--space-lg);
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+    padding: 4.2rem var(--space-md) var(--space-md);
+  }
+  .card { padding: var(--space-md); }
+  .clock-time, .timer-display { font-size: 2.6rem; }
+  .greeting-text { font-size: 1.6rem; }
+  .links-input-group { flex-direction: column; }
+  .links-input-group input,
+  .links-input-group button { width: 100%; min-width: 0; }
+  .timer-controls button { min-width: 64px; padding: var(--space-xs) var(--space-sm); }
+  .link-pill a { max-width: 140px; }
+  .toast { bottom: var(--space-md); max-width: calc(100vw - 2 * var(--space-md)); white-space: normal; text-align: center; }
+  .name-form { flex-direction: column; }
+  .name-form input, .name-form button { width: 100%; }
+  /* Reduce petal count on mobile */
+  .petal-4, .petal-6, .petal-8, .petal-10 { display: none; }
+}
+
+@media (max-width: 380px) {
+  .clock-time, .timer-display { font-size: 2.1rem; }
+  .greeting-text { font-size: 1.3rem; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .timer-display.is-running { animation: none; }
+  .petal { animation: none; display: none; }
+  .fuji-scene ellipse[fill*="mist"] { animation: none; }
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--color-accent-pink), var(--color-accent-purple));
+  border-radius: 999px;
+}
+* { scrollbar-width: thin; scrollbar-color: var(--color-accent-pink) transparent; }
